@@ -1,7 +1,6 @@
 'use strict';
 
 const path = require('path');
-
 const express = require('express');
 const cors = require('cors');
 const { crearKitRepository } = require('./repositories/kitRepository');
@@ -46,6 +45,7 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   app.use(cors());
   app.use(express.json({ limit: '64kb' }));
 
+  // --- 1. RUTAS DE LA API (/api) ---
   app.get('/api', (req, res) => res.json({
     status: 'ok',
     mensaje: 'Servidor del proyecto funcionando correctamente'
@@ -59,16 +59,9 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   const authInventarioLectura = [autenticarToken, autorizarRol(ROLES.DUENO, ROLES.JEFE_TECNICO)];
   const authKitsLectura = [autenticarToken, autorizarRol(ROLES.DUENO, ROLES.JEFE_TECNICO, ROLES.CONTADOR)];
 
-  // --- MÓDULO DE INVENTARIO, KITS Y MERMAS (RF7 / RF9 / RF13) ---
+  // Endpoints de Inventario, Kits y Mermas
   app.get('/api/inventario/equipos', authInventarioLectura, async (req, res, next) => {
     try { res.json(await inventario.listarEquipos()); } catch (err) { next(err); }
-  });
-
-  app.use(express.static(path.join(__dirname, '../client/dist')));
-  
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
-    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
   });
 
   app.post('/api/inventario/equipos', authInventarioModificacion, async (req, res, next) => {
@@ -149,6 +142,15 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
     } catch (err) { next(err); }
   });
 
+  // --- 2. SERVIR INTERFAZ GRÁFICA DE REACT (DESPUÉS DE LAS RUTAS /api) ---
+  app.use(express.static(path.join(__dirname, '../client/dist')));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+  });
+
+  // --- 3. MANEJO DE RUTAS NO ENCONTRADAS Y ERRORES ---
   app.use((req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
 
   app.use((error, req, res, next) => {
