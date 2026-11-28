@@ -1,5 +1,7 @@
 'use strict';
 
+const path = require('path');
+
 const express = require('express');
 const cors = require('cors');
 const { crearKitRepository } = require('./repositories/kitRepository');
@@ -60,6 +62,13 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   // --- MÓDULO DE INVENTARIO, KITS Y MERMAS (RF7 / RF9 / RF13) ---
   app.get('/api/inventario/equipos', authInventarioLectura, async (req, res, next) => {
     try { res.json(await inventario.listarEquipos()); } catch (err) { next(err); }
+  });
+
+  app.use(express.static(path.join(__dirname, '../client/dist')));
+  
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
   });
 
   app.post('/api/inventario/equipos', authInventarioModificacion, async (req, res, next) => {
