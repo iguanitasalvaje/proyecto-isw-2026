@@ -143,20 +143,26 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   });
 
   // --- 2. SERVIR INTERFAZ GRÁFICA DE REACT (DESPUÉS DE LAS RUTAS /api) ---
-  const clientDistPath = path.resolve(__dirname, '../client/dist');
-   app.use(express.static(clientDistPath));
- 
-   app.use((req, res, next) => {
-     if (req.method === 'GET' && !req.path.startsWith('/api')) {
-       return res.sendFile(path.join(clientDistPath, 'index.html'), (err) => {
-         if (err) {
-           console.error('Error al entregar index.html:', err.message);
-           return res.status(500).send(`No se pudo cargar la interfaz. Verifica que exista la carpeta: ${clientDistPath}`);
-         }
-       });
-     }
-     next();
-   });
+ const clientDist = path.resolve(__dirname, '../client/dist');
+
+  app.use(express.static(clientDist));
+
+  app.use((req, res, next) => {
+    // Registra en consola cada petición HTTP entrante
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      const indexPath = path.join(clientDist, 'index.html');
+      console.log(`[FRONTEND] Sirviendo index.html desde: ${indexPath}`);
+
+      return res.sendFile(indexPath, (err) => {
+        if (err) {
+          console.error('❌ [ERROR sendFile]:', err);
+          return res.status(500).send(`Error al buscar index.html en: ${indexPath}. Detalle: ${err.message}`);
+        }
+      });
+    }
+    next();
+  });
+
   // --- 3. MANEJO DE RUTAS NO ENCONTRADAS Y ERRORES ---
   app.use((req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
 
