@@ -1,6 +1,74 @@
 ﻿import { useState, useEffect } from 'react';
 import { api } from '../services/api';
 
+function AlertIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10.3 2.9a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3z" />
+      <path d="M12 9v4M12 17h.01" />
+    </svg>
+  );
+}
+
+function BoltIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z" />
+    </svg>
+  );
+}
+
+function CheckIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12 4 4L19 7" />
+    </svg>
+  );
+}
+
+function CloseIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+function FileIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6M8 13h8M8 17h8" />
+    </svg>
+  );
+}
+
+function PrinterIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <path d="M6 14h12v8H6z" />
+    </svg>
+  );
+}
+
+function TrashIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" />
+    </svg>
+  );
+}
+
+function EyeIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 async function consultarInventario(signal) {
   const [equipos, kits, mermasData, historialAuditorias] = await Promise.all([
     api('/inventario/equipos', { signal }).catch(() => []),
@@ -86,12 +154,12 @@ export default function InventarioPage() {
   const handleGuardarEquipo = async (e) => {
     e.preventDefault();
     if (!nuevoNombre.trim() || !nuevaSerie.trim()) {
-      alert('⚠️ Nombre del equipo y Número de Serie son obligatorios.');
+      alert('Advertencia: Nombre del equipo y Número de Serie son obligatorios.');
       return;
     }
     const valNum = Number(nuevoValor);
     if (isNaN(valNum) || valNum < 0) {
-      alert('⚠️ El valor de reposición debe ser un número mayor o igual a cero.');
+      alert('Advertencia: El valor de reposición debe ser un número mayor o igual a cero.');
       return;
     }
 
@@ -114,7 +182,7 @@ export default function InventarioPage() {
       setNuevoTipo('Cámara');
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message || 'Error al guardar el equipo'}`);
+      alert(`Advertencia: ${err.message || 'Error al guardar el equipo'}`);
     }
   };
 
@@ -122,7 +190,7 @@ export default function InventarioPage() {
   const handleGuardarKit = async (e) => {
     e.preventDefault();
     if (!nombreKit.trim()) {
-      alert('⚠️ El nombre del kit es obligatorio.');
+      alert('Advertencia: El nombre del kit es obligatorio.');
       return;
     }
 
@@ -140,7 +208,7 @@ export default function InventarioPage() {
       setDescripcionKit('');
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message || 'Error al guardar el kit'}`);
+      alert(`Advertencia: ${err.message || 'Error al guardar el kit'}`);
     }
   };
 
@@ -151,7 +219,7 @@ export default function InventarioPage() {
       await api(`/inventario/kits/${id}`, { method: 'DELETE' });
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message || 'No se pudo eliminar el kit'}`);
+      alert(`Advertencia: ${err.message || 'No se pudo eliminar el kit'}`);
     }
   };
 
@@ -165,7 +233,7 @@ export default function InventarioPage() {
       });
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message}`);
+      alert(`Advertencia: ${err.message}`);
     }
   };
 
@@ -177,7 +245,7 @@ export default function InventarioPage() {
       });
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message}`);
+      alert(`Advertencia: ${err.message}`);
     }
   };
 
@@ -190,7 +258,7 @@ export default function InventarioPage() {
       });
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message}`);
+      alert(`Advertencia: ${err.message}`);
     }
   };
 
@@ -212,7 +280,7 @@ export default function InventarioPage() {
     const esIncompleto = equiposKit.length < 2 || tieneDanados;
 
     if (esIncompleto && !confirmadoResponsabilidad) {
-      alert('⚠️ Debe aceptar la confirmación de responsabilidad explícita.');
+      alert('Advertencia: Debe aceptar la confirmación de responsabilidad explícita.');
       return;
     }
 
@@ -229,7 +297,7 @@ export default function InventarioPage() {
       setResultadoAutorizacion(res);
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message || 'No se pudo procesar la salida'}`);
+      alert(`Advertencia: ${err.message || 'No se pudo procesar la salida'}`);
     } finally {
       setProcesandoAutorizacion(false);
     }
@@ -244,7 +312,7 @@ export default function InventarioPage() {
       setMostrarModalAuditoria(true);
       await cargarDatos();
     } catch (err) {
-      alert(`⚠️ ${err.message || 'No se pudo generar el informe de auditoría'}`);
+      alert(`Advertencia: ${err.message || 'No se pudo generar el informe de auditoría'}`);
     } finally {
       setGenerandoAuditoria(false);
     }
@@ -402,7 +470,12 @@ export default function InventarioPage() {
       </div>
 
       {cargandoInventario && <p className="text-[#94a3b8]">Sincronizando con PostgreSQL...</p>}
-      {errorInventario && <p role="alert" className="text-[#f87171]">⚠️ Error de conexión: {errorInventario}</p>}
+      {errorInventario && (
+        <p role="alert" className="flex items-center gap-2 text-[#f87171]">
+          <AlertIcon />
+          Error de conexión: {errorInventario}
+        </p>
+      )}
 
       {/* PESTAÑA 1: TODOS LOS EQUIPOS (RF9) */}
       {!cargandoInventario && !errorInventario && tabActiva === 'equipos' && (
@@ -506,14 +579,18 @@ export default function InventarioPage() {
                         <h4 className="font-bold text-[16px] text-[#f8fafc] m-0">{kit.nombre}</h4>
                         <div className="flex items-center gap-1.5">
                           <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${esIncompleto ? 'bg-[#fbbf24]/10 text-[#fbbf24] border-[#fbbf24]/30' : 'bg-[#4ade80]/10 text-[#4ade80] border-[#4ade80]/30'}`}>
-                            {esIncompleto ? '⚠️ Incompleto / Con Daños' : '✓ Kit Completo'}
+                            {esIncompleto ? (
+                              <span className="inline-flex items-center gap-1"><AlertIcon />Incompleto / Con Daños</span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1"><CheckIcon />Kit Completo</span>
+                            )}
                           </span>
                           <button
                             onClick={() => handleEliminarKit(kit.id, kit.nombre)}
                             className="text-[#f87171] hover:text-[#ef4444] bg-transparent border border-[#f87171]/20 hover:border-[#f87171] p-1 rounded-lg text-xs transition-colors cursor-pointer"
                             title="Eliminar Kit de Bodega"
                           >
-                            🗑️
+                            <TrashIcon />
                           </button>
                         </div>
                       </div>
@@ -548,7 +625,9 @@ export default function InventarioPage() {
                             : 'bg-[#2563eb] text-[#f8fafc] border-[#2563eb] hover:bg-[#1d4ed8]'
                         }`}
                       >
-                        {esIncompleto ? '⚡ Autorizar Salida Excepcional (RF7)' : '✓ Vincular Kit a Evento'}
+                        <span className="inline-flex items-center justify-center gap-1.5">
+                          {esIncompleto ? <><BoltIcon />Autorizar Salida Excepcional (RF7)</> : <><CheckIcon />Vincular Kit a Evento</>}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -580,7 +659,7 @@ export default function InventarioPage() {
                 disabled={mermasPendientes.length === 0 || generandoAuditoria}
                 className="mt-3 px-4 py-2 bg-[#f87171] hover:bg-[#ef4444] disabled:opacity-50 text-[#090d16] font-bold rounded-lg text-xs transition-colors cursor-pointer border-none shadow-lg"
               >
-                {generandoAuditoria ? 'Generando Cierre...' : '📄 Emitir Informe de Auditoría de Mermas'}
+                {generandoAuditoria ? 'Generando Cierre...' : <span className="inline-flex items-center gap-1.5"><FileIcon />Emitir Informe de Auditoría de Mermas</span>}
               </button>
             </div>
           </div>
@@ -620,7 +699,7 @@ export default function InventarioPage() {
                     {mermasPendientes.length === 0 && (
                       <tr>
                         <td colSpan="4" className="py-8 text-center text-[#4ade80] font-semibold">
-                          ✓ $0 CLP en mermas activas. No hay pérdidas pendientes por auditar en el mes vigente.
+                          <span className="inline-flex items-center justify-center gap-1.5"><CheckIcon />$0 CLP en mermas activas. No hay pérdidas pendientes por auditar en el mes vigente.</span>
                         </td>
                       </tr>
                     )}
@@ -660,7 +739,7 @@ export default function InventarioPage() {
                             onClick={(e) => { e.stopPropagation(); handleVerAuditoriaHistorica(aud); }}
                             className="text-[#38bdf8] hover:text-[#7dd3fc] bg-transparent border border-[#38bdf8]/30 hover:border-[#38bdf8] px-2.5 py-1 rounded text-xs transition-colors cursor-pointer"
                           >
-                            👁️ Ver Consolidado
+                            <span className="inline-flex items-center gap-1.5"><EyeIcon />Ver Consolidado</span>
                           </button>
                         </td>
                       </tr>
@@ -686,7 +765,7 @@ export default function InventarioPage() {
           <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[#1e293b] pb-4 mb-4">
               <h3 className="text-lg font-bold text-[#f8fafc] m-0">Registrar Nuevo Equipo (RF9)</h3>
-              <button onClick={() => setMostrarModalEquipo(false)} className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none text-lg cursor-pointer">✕</button>
+              <button onClick={() => setMostrarModalEquipo(false)} aria-label="Cerrar" className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none cursor-pointer"><CloseIcon /></button>
             </div>
             <form onSubmit={handleGuardarEquipo} className="space-y-4">
               <div>
@@ -759,7 +838,7 @@ export default function InventarioPage() {
           <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[#1e293b] pb-4 mb-4">
               <h3 className="text-lg font-bold text-[#f8fafc] m-0">Crear Kit de Equipos (RF7)</h3>
-              <button onClick={() => setMostrarModalKit(false)} className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none text-lg cursor-pointer">✕</button>
+              <button onClick={() => setMostrarModalKit(false)} aria-label="Cerrar" className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none cursor-pointer"><CloseIcon /></button>
             </div>
             <form onSubmit={handleGuardarKit} className="space-y-4">
               <div>
@@ -803,12 +882,12 @@ export default function InventarioPage() {
             <div className={`bg-[#0f172a] border rounded-xl w-full max-w-lg p-6 shadow-2xl ${esIncompleto ? 'border-[#fbbf24]/50' : 'border-[#2563eb]/50'}`}>
               <div className="flex justify-between items-center border-b border-[#1e293b] pb-3 mb-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">{esIncompleto ? '⚡' : '✓'}</span>
+                  {esIncompleto ? <BoltIcon className="h-5 w-5 text-[#fbbf24]" /> : <CheckIcon className="h-5 w-5 text-[#4ade80]" />}
                   <h3 className="text-base font-bold text-[#f8fafc] m-0">
                     {esIncompleto ? 'Autorización Excepcional de Salida (RF7)' : 'Vinculación Estándar de Kit a Evento'}
                   </h3>
                 </div>
-                <button onClick={() => setMostrarModalAutorizacion(false)} className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none text-lg cursor-pointer">✕</button>
+                <button onClick={() => setMostrarModalAutorizacion(false)} aria-label="Cerrar" className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none cursor-pointer"><CloseIcon /></button>
               </div>
 
               {!resultadoAutorizacion ? (
@@ -888,7 +967,7 @@ export default function InventarioPage() {
               ) : (
                 <div className="space-y-4">
                   <div className="bg-[#4ade80]/10 border border-[#4ade80]/30 rounded-lg p-4 text-xs text-[#4ade80]">
-                    <p className="font-bold text-sm m-0 mb-1">✓ Vinculación Registrada Exitosamente</p>
+                    <p className="font-bold text-sm m-0 mb-1 flex items-center gap-1.5"><CheckIcon />Vinculación Registrada Exitosamente</p>
                     <p className="m-0">El estado de la vinculación ha cambiado a <strong>Exitosa</strong>.</p>
                   </div>
 
@@ -924,7 +1003,7 @@ export default function InventarioPage() {
                   onClick={() => setMostrarModalAuditoria(false)}
                   className="no-imprimir text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none text-xl cursor-pointer"
                 >
-                  ✕
+                  <CloseIcon />
                 </button>
               </div>
 
@@ -977,7 +1056,7 @@ export default function InventarioPage() {
                     onClick={() => window.print()}
                     className="px-4 py-2 bg-[#2563eb] text-[#f8fafc] rounded-lg text-xs font-semibold hover:bg-[#1d4ed8]"
                   >
-                    🖨️ Imprimir / Guardar PDF
+                    <span className="inline-flex items-center gap-1.5"><PrinterIcon />Imprimir / Guardar PDF</span>
                   </button>
                   <button
                     onClick={() => setMostrarModalAuditoria(false)}

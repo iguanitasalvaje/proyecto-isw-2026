@@ -155,7 +155,7 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
 
       return res.sendFile(indexPath, (err) => {
         if (err) {
-          console.error('❌ [ERROR sendFile]:', err);
+          console.error('[ERROR sendFile]:', err);
           return res.status(500).send(`Error al buscar index.html en: ${indexPath}. Detalle: ${err.message}`);
         }
       });
