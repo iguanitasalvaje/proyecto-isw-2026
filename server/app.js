@@ -143,12 +143,14 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   });
 
   // --- 2. SERVIR INTERFAZ GRÁFICA DE REACT (DESPUÉS DE LAS RUTAS /api) ---
-  app.use(express.static(path.join(__dirname, '../client/dist')));
+   app.use(express.static(path.join(__dirname, '../client/dist')));
 
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
-    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
-  });
+   app.use((req, res, next) => {
+      if (req.method === 'GET' && !req.path.startsWith('/api')) {
+        return res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+      }
+      next();
+   });
 
   // --- 3. MANEJO DE RUTAS NO ENCONTRADAS Y ERRORES ---
   app.use((req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
