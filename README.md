@@ -1,248 +1,218 @@
 # Six Seven Transmisiones – Sistema de Gestión Operativa
 
-Sistema integral de gestión de transmisiones en vivo, eventos, inventario técnico, finanzas y control de acceso basado en roles para la productora **Six Seven Transmisiones**.
+Sistema integral de gestión de transmisiones en vivo, eventos, inventario técnico, liquidaciones financieras y control de acceso basado en roles para la productora **Six Seven Transmisiones**.
 
 ---
 
-## 1. Tecnologías del Proyecto
+## 1\. Descripción General
 
-- **Frontend**: React 19, React Router 7, TailwindCSS y Vite 8.
-- **Backend**: Node.js 20+ (CommonJS) y Express 5.
-- **Base de Datos**: PostgreSQL 14+ con el cliente nativo `pg`.
-- **Autenticación y Seguridad**: JSON Web Tokens (JWT) y cifrado de contraseñas con `bcryptjs`.
-- **Estructura del Repositorio**:
-  - `client/`: Código fuente de la aplicación frontend (React/Vite).
-  - `server/`: API REST, controladores, repositorios, middlewares y migraciones SQL.
+El sistema automatiza la operación logística y financiera de la productora, permitiendo coordinar la planificación de eventos en terreno, la asignación de personal técnico con cálculo atómico de liquidaciones, la gestión de inventario y mermas con control de valor de reposición, el registro de auspicios y canjes, y la visualización consolidada de utilidad neta en tiempo real.
 
 ---
 
-## 2. Requisitos Previos de Instalación
+## 2\. Arquitectura y Tecnologías
 
-Antes de comenzar, debes tener instalado en tu computadora:
+### Frontend
 
-1. **Node.js**: Versión 20 LTS o 24 LTS ([Descargar Node.js](https://nodejs.org/)).
-2. **PostgreSQL**: Versión 14, 15, 16 o 17 ([Descargar PostgreSQL para Windows](https://www.postgresql.org/download/windows/)).
-   - *Nota:* Durante la instalación de PostgreSQL en Windows, recuerda la contraseña que le asignes al usuario `postgres` y conserva el puerto predeterminado `5432`.
-3. **Git**: Para el control de versiones local.
+* **Core**: React 19, React Router 7, Vite 8.
+* **Estilos**: TailwindCSS y diseño adaptativo en modo oscuro.
+* **Cliente API**: Servicio desacoplado en `client/src/services/api.js` con manejo de tokens JWT.
+
+### Backend
+
+* **Entorno**: Node.js 20+ (CommonJS) y Express 5.
+* **Persistencia**: PostgreSQL 14+ mediante el cliente nativo `pg` con pool de conexiones administrado.
+* **Migraciones**: Sistema transaccional DDL personalizado en `server/db/migrate.js` con verificación de checksum SHA-256 e impresiones de auditoría.
+* **Seguridad &amp; RBAC**: JSON Web Tokens (`jsonwebtoken`) y cifrado de contraseñas mediante `bcryptjs` con un costo de trabajo de 12 rondas.
+
+### Infraestructura y Producción
+
+* **Gestor de Procesos**: PM2 para ejecución ininterrumpida y persistencia ante reinicios.
+* **Entornos**: Compatible con PostgreSQL local, contenedores Docker y servicios en la nube (Neon / AWS RDS).
 
 ---
 
-## 3. Instalación y Puesta en Marcha Paso a Paso
+## 3\. Estructura del Repositorio
 
-### Paso 1: Clonar el repositorio
-Abre una terminal (PowerShell o Git Bash) y navega a tu carpeta de trabajo:
-```bash
-git clone <URL_DEL_REPOSITORIO>
+```
+proyecto-isw-2026/
+├── client/                     # Aplicación Frontend (React + Vite)
+│   ├── src/
+│   │   ├── components/         # Componentes reutilizables (Sidebar, UI, Modales)
+│   │   ├── config/             # Configuración de roles y matriz de permisos RBAC
+│   │   ├── pages/              # Vistas principales (Dashboard, Eventos, Inventario, etc.)
+│   │   └── services/           # Cliente HTTP y utilidades de comunicación
+│   ├── package.json
+│   └── vite.config.js
+│
+└── server/                     # Aplicación Backend (Node.js + Express)
+    ├── config/                 # Roles y constantes del sistema
+    ├── db/                     # Script de conexión, pool, check y migraciones SQL
+    │   └── migrations/         # Archivos DDL ordenados cronológicamente (001 a 005)
+    ├── domain/                 # Reglas de negocio puras (Liquidación, Recargo Premium)
+    ├── middleware/             # Autenticación JWT y autorización por roles
+    ├── repositories/           # Capa de persistencia SQL desacoplada
+    ├── routes/                 # Rutas de la API REST (/api/auth, /api/inventario, etc.)
+    ├── scripts/                # Asistentes interactivos (crearDueno.js)
+    ├── tests/                  # Suite de pruebas automáticas con node --test
+    ├── app.js                  # Configuración de Express, middlewares y rutas
+    ├── index.js                # Punto de entrada del servidor backend
+    └── package.json
+
+```
+
+---
+
+## 4\. Cobertura de Requerimientos Funcionales (RF)
+
+| Requerimiento | Módulo             | Descripción y Funcionalidad                                                                         |
+| ------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| **RF1**       | Control de Acceso  | Autenticación JWT y control de acceso basado en roles (`DUENO`, `CONTADOR`, `JEFE_TECNICO`).        |
+| **RF2**       | Eventos            | Agendamiento de transmisiones en vivo con validación de Precio Base mayor a cero.                   |
+| **RF3**       | Finanzas / Eventos | Evaluación de riesgo financiero y alerta visual por falta de abono de garantía (50%).               |
+| **RF4**       | Logística Humana   | Asignación de personal técnico mediante interfaz interactiva Drag &amp; Drop.                           |
+| **RF5**       | Logística Física   | Asignación de Kits de equipamiento (Normales y Premium) con cálculo de recargo porcentual.          |
+| **RF6**       | Rendición / Gastos | Carga de comprobantes digitales (boletas, peajes) asociados a eventos abiertos.                     |
+| **RF7**       | Inventario         | Autorización excepcional de salida de kits incompletos/dañados con registro inmutable de auditoría. |
+| **RF8**       | Auspicios          | Registro de aportes en especies (canjes) valorizados numéricamente en CLP.                          |
+| **RF9**       | Inventario         | Registro individual de equipos, asignación a kits y seguimiento de valor de reposición.             |
+| **RF10**      | Finanzas           | Cierre irreversible de jornada (*freeze* contable sobre gastos e ingresos del evento).              |
+| **RF11**      | Auspicios          | Gestión de cobros pendientes y alertas de vencimiento de patrocinadores.                            |
+| **RF12**      | Liquidaciones      | Cálculo atómico de liquidaciones en centésimas BigInt evitando errores de redondeo.                 |
+| **RF13**      | Mermas / Auditoría | Consolidado mensual de mermas e impacto financiero por equipos dañados o perdidos.                  |
+| **RF14**      | Reportes           | Dashboard ejecutivo de utilidad neta real filtrado por cliente, mes o temporada.                    |
+
+---
+
+## 5\. Guía de Instalación y Configuración Local
+
+### Prerrequisitos
+
+* **Node.js**: Versión 20.0.0 o superior.
+* **PostgreSQL**: Instancia local o remota en versión 14+.
+
+### Paso 1: Clonar el Repositorio
+
+```
+git clone https://github.com/iguanitasalvaje/proyecto-isw-2026.git
 cd proyecto-isw-2026
+
 ```
 
----
+### Paso 2: Configuración de Variables de Entorno del Backend
 
-### Paso 2: Crear las bases de datos en PostgreSQL Local
+Crea el archivo `server/.env` basándote en la plantilla `.env.example`:
 
-Abre la herramienta de consola de PostgreSQL (`psql` o el programa **SQL Shell (psql)** en Windows):
-
-```sql
--- Conectado como usuario postgres en psql:
-CREATE DATABASE sixseven_db;
-CREATE DATABASE sixseven_test;
 ```
-
-*Alternativamente, puedes crearlas desde una terminal de PowerShell si tienes `psql` en tu PATH:*
-```powershell
-psql -U postgres -c "CREATE DATABASE sixseven_db;"
-psql -U postgres -c "CREATE DATABASE sixseven_test;"
-```
-
----
-
-### Paso 3: Configurar las variables de entorno del Backend
-
-En la carpeta `server/`, crea tu archivo `.env` a partir de la plantilla:
-
-**En Windows PowerShell:**
-```powershell
-cd server
-Copy-Item .env.example .env
-```
-
-**En Git Bash o Linux/macOS:**
-```bash
-cd server
-cp .env.example .env
-```
-
-Abre `server/.env` con tu editor de texto y completa los valores con tu contraseña de PostgreSQL:
-
-```env
-# Conexión local a la base de datos de desarrollo
-DATABASE_URL=postgresql://postgres:TU_PASSWORD_AQUI@127.0.0.1:5432/sixseven_db
-
-# Base de datos exclusiva para pruebas (debe ser distinta a DATABASE_URL)
-TEST_DATABASE_URL=postgresql://postgres:TU_PASSWORD_AQUI@127.0.0.1:5432/sixseven_test
-
-# Clave secreta para firmar tokens JWT (mínimo 32 caracteres)
-JWT_SECRET=clave_secreta_super_segura_sixseven_2026_jwt
-
-# Puerto del backend
 PORT=1303
+DATABASE_URL="postgresql://usuario:password@localhost:5432/sixseven_db?schema=public"
+JWT_SECRET="clave_secreta_super_segura_sixseven_2026_jwt"
 
-# Entorno
-NODE_ENV=development
-DATABASE_SSL=false
 ```
 
----
+### Paso 3: Instalación de Dependencias del Servidor
 
-### Paso 4: Instalar dependencias del Backend y verificar conexión
-
-Dentro de la carpeta `server`:
-```bash
+```
+cd server
 npm install
+
 ```
 
-Verifica que el backend se conecte correctamente a tu PostgreSQL local:
-```bash
+### Paso 4: Diagnóstico y Migración de la Base de Datos
+
+Verifica la conectividad con PostgreSQL y ejecuta la suite de migraciones SQL:
+
+```
+# Diagnosticar conexión a la BD
 npm run db:check
-```
-*Deberás ver una respuesta con la versión de PostgreSQL y el mensaje:* `✓ Conexión exitosa a PostgreSQL`.
 
----
-
-### Paso 5: Reconstruir la estructura de la base de datos (Migraciones)
-
-Ejecuta las migraciones transaccionales para crear todas las tablas, índices y restricciones:
-```bash
+# Aplicar migraciones SQL transaccionales (001 a 005)
 npm run db:migrate
+
 ```
-*Aplica secuencialmente:*
-- `001_rf12.sql`: Eventos, personas, roles operativos y liquidaciones.
-- `002_rf12_porcentaje_individual.sql`: Porcentajes individuales de pago y estados de eventos.
-- `003_rf5_kit_premium.sql`: Kits físicos, kits Premium y recargos porcentuales.
-- `004_rf1_usuarios.sql`: Tabla de usuarios, credenciales bcrypt y roles (`DUENO`, `CONTADOR`, `JEFE_TECNICO`).
 
----
+### Paso 5: Registrar la Cuenta Inicial del Administrador (Dueño)
 
-### Paso 6: Crear la cuenta inicial del Dueño (RF1)
+Ejecuta el asistente interactivo para crear el primer usuario con rol `DUENO`:
 
-Crea la cuenta administradora mediante el script seguro interactivo:
-```bash
+```
 npm run db:crear-dueno
+
 ```
-1. Ingresa el correo electrónico del Dueño (ej: `dueno@sixseven.cl`).
-2. Ingresa la contraseña (mínimo 12 caracteres; los caracteres se ocultan al escribir).
-3. El sistema generará el hash seguro con bcrypt y registrará la cuenta en PostgreSQL.
 
----
+### Paso 6: Iniciar el Servidor Backend
 
-### Paso 7: Iniciar el servidor Backend
-
-Dentro de `server/`:
-```bash
-npm run start
 ```
-*El servidor Express estará corriendo en:* `http://localhost:1303`
+npm run dev
 
----
+```
 
-### Paso 8: Instalar dependencias e iniciar el Frontend
+*El backend quedará escuchando en `http://localhost:1303/api`.*
 
-Abre **otra ventana de terminal** en la raíz del proyecto y navega a `client/`:
-```bash
+### Paso 7: Configuración e Inicio del Frontend
+
+En una segunda terminal, navega a la carpeta `client`:
+
+```
 cd client
 npm install
 npm run dev
+
 ```
-*Abre tu navegador en:* `http://localhost:5173`
+
+*Vite iniciará la interfaz gráfica en `http://localhost:5173`.*
 
 ---
 
-## 4. Control de Acceso por Roles (RF1)
+## 6\. Despliegue en Servidor de Producción (SSH &amp; PM2)
 
-El sistema restringe las operaciones estrictamente según el perfil operativo autenticado:
+Para actualizar el servidor de producción con los cambios más recientes de la rama `main`:
 
-| Módulo | Dueño | Contador | Jefe Técnico | Descripción |
-|---|:---:|:---:|:---:|---|
-| **Dashboard** | Sí | Sí | Sí | Resumen general y métricas operativas. |
-| **Eventos** | Sí | Sí | No | Consulta y administración de eventos de transmisión. |
-| **Inventario** | Sí | No | Sí | Equipos técnicos, estado físico y asignación de Kits. |
-| **Personal** | Sí | No | No | Nómina de técnicos, camarógrafos y tarifas. |
-| **Auspiciadores** | Sí | Sí | No | Acuerdos comerciales, canjes y cobros pendientes. |
-| **Finanzas** | Sí | Sí | No | Consolidado económico, costos y rentabilidad. |
-| **Reportes** | Sí | Sí | No | Informes descargables mensuales y de cierre. |
-| **Calculadora de Pagos** | Sí | Sí | No | Liquidación de eventos con porcentajes individuales (RF12). |
-| **Gestión de Usuarios** | Sí | No | No | Creación y administración de cuentas de Contador y Jefe Técnico. |
+```
+# 1. Conectarse al servidor vía SSH (como usuario35)
+ssh usuario35@146.83.198.35 -p 1302
 
-### Administración de usuarios por el Dueño:
-Desde el módulo **Gestión de Usuarios** (`/usuarios`), el Dueño puede:
-- Crear cuentas operativas de **Contador** y **Jefe Técnico**.
-- Modificar correos y reasignar roles.
-- Activar o desactivar usuarios (las cuentas desactivadas pierden acceso inmediato).
-- Restablecer contraseñas de acceso.
+# 2. Navegar al repositorio y descargar el código
+cd /home/usuario35/proyecto-isw-2026
+git pull origin main
 
----
+# 3. Aplicar migraciones de base de datos
+cd server
+npm run db:migrate
 
-## 5. Configuración de PostgreSQL en la Nube
+# 4. Reconstruir los archivos estáticos del frontend
+cd ../client
+npm run build
 
-Para conectar el proyecto a un proveedor en la nube (Neon, Supabase, AWS RDS, Render, Railway) sin modificar código:
+# 5. Reiniciar el proceso backend en PM2
+cd ../server
+pm2 restart backend --update-env
+pm2 save
 
-1. Crea tu base de datos en el proveedor elegido y copia la cadena de conexión SSL.
-2. Modifica en `server/.env`:
-   ```env
-   DATABASE_URL=postgresql://usuario:password@ep-ejemplo.us-east-1.aws.neon.tech/neondb?sslmode=require
-   DATABASE_SSL=true
-   DATABASE_SSL_REJECT_UNAUTHORIZED=true
-   ```
-3. Ejecuta `npm run db:check` para verificar conectividad y latencia.
-4. Ejecuta `npm run db:migrate` para inicializar el esquema completo.
-5. Ejecuta `npm run db:crear-dueno` para dar de alta al administrador.
+```
 
 ---
 
-## 6. Ejecución de Pruebas Automatizadas
+## 7\. Pruebas Automatizadas
 
-El proyecto incluye pruebas unitarias y de integración que validan lógica de negocio, seguridad y compatibilidad.
+El proyecto utiliza el ejecutor nativo de Node.js (`node --test`) para la ejecución de pruebas unitarias, de integración y de endpoints HTTP:
 
-### Pruebas Unitarias (No requieren PostgreSQL activo)
-Desde la carpeta `server`:
-```bash
+```
+cd server
+
+# Ejecutar suite de pruebas unitarias
 npm test
-```
-*Valida 54 aserciones: cálculo de liquidaciones (RF12), recargos de kits (RF5), seguridad de contraseñas bcrypt, tokens JWT, matriz de permisos de roles (RF1) y arquitectura de conexión de base de datos.*
 
-### Pruebas de Persistencia e Integración (Requieren `TEST_DATABASE_URL`)
-```bash
+# Ejecutar pruebas de integración con PostgreSQL temporal
 npm run test:integration
+
+# Ejecutar pruebas de integración HTTP / API REST
 npm run test:http
-npm run test:rf5:integration
-npm run test:rf5:http
-```
 
-### Comprobaciones del Frontend
-Desde la carpeta `client`:
-```bash
-npm run build    # Verifica empaquetado y tipos con Vite
-npm run lint     # Comprueba reglas de código estático con ESLint
 ```
 
 ---
 
-## 7. Preguntas Frecuentes y Solución de Problemas
+## 8\. Licencia y Créditos
 
-### Error: `ECONNREFUSED 127.0.0.1:5432`
-- **Causa:** El servicio de PostgreSQL no está ejecutándose en tu máquina.
-- **Solución en Windows:** Abre `Servicios` (presiona `Win + R` y escribe `services.msc`), busca `postgresql-x64-XX` y haz clic en **Iniciar**.
-
-### Error: `password authentication failed for user "postgres"`
-- **Causa:** La contraseña ingresada en `DATABASE_URL` no coincide con la configurada durante la instalación de PostgreSQL.
-- **Solución:** Corrige la contraseña en `server/.env`.
-
-### Error: `database "sixseven_db" does not exist`
-- **Causa:** No has creado la base de datos antes de migrar.
-- **Solución:** Abre `psql` y ejecuta `CREATE DATABASE sixseven_db;`.
-
----
-
-## 8. Licencia y Equipo de Trabajo
-
-Proyecto desarrollado para la asignatura de Ingeniería de Software (ISW) 2026.
+Desarrollado para la asignatura de **Ingeniería de Software** de la Universidad del Bío-Bío (UBB) por el equipo de **Six Seven Transmisiones**.
