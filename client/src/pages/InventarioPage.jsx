@@ -398,7 +398,7 @@ export default function InventarioPage() {
         <div>
           <h1 className="text-[30px] font-bold text-[#f8fafc] m-0 tracking-tight">Inventario Técnico</h1>
           <p className="text-[14px] font-normal text-[#94a3b8] mt-1.5">
-            Módulo de Administración de Bodega · Jefe Técnico ({equipos.length} equipos registrados · {kits.length} kits configurados)
+            Módulo de Administración de Bodega · Jefe Técnico 
           </p>
         </div>
         <div className="flex gap-3">
@@ -406,13 +406,13 @@ export default function InventarioPage() {
             onClick={() => { setTabActiva('kits'); setMostrarModalKit(true); }}
             className="px-4 py-2.5 bg-[#2563eb] text-[#f8fafc] border-none rounded-lg cursor-pointer font-semibold text-[13px] hover:bg-[#1d4ed8] transition-colors shadow-lg"
           >
-            + Nuevo Kit de equipos (RF7)
+            + Nuevo Kit de equipos
           </button>
           <button
             onClick={() => setMostrarModalEquipo(true)}
             className="px-4 py-2.5 bg-[#0f172a] text-[#f8fafc] border border-[#334155] rounded-lg cursor-pointer font-semibold text-[13px] hover:bg-[#1e293b] transition-colors"
           >
-            + Nuevo Equipo (RF9)
+            + Nuevo Equipo
           </button>
         </div>
       </div>
@@ -448,9 +448,9 @@ export default function InventarioPage() {
       {/* Navegación por Pestañas */}
       <div className="flex gap-2 mb-6 border-b border-[#1e293b] pb-3 overflow-x-auto">
         {[
-          { id: 'equipos', label: 'Todos los Equipos — RF9' },
-          { id: 'kits', label: 'Kits & Salida Excepcional — RF7' },
-          { id: 'bajas', label: `Mermas & Auditoría (${mermasPendientes.length} pend.) — RF13` },
+          { id: 'equipos', label: 'Todos los Equipos' },
+          { id: 'kits', label: 'Kits & Salida Excepcional' },
+          { id: 'bajas', label: `Mermas & Auditoría (${mermasPendientes.length} pend.)` },
         ].map((tab) => {
           const activo = tabActiva === tab.id;
           let clasesTab = 'px-4 py-2.5 rounded-lg text-[13px] font-semibold cursor-pointer transition-colors border ';
@@ -481,7 +481,7 @@ export default function InventarioPage() {
       {!cargandoInventario && !errorInventario && tabActiva === 'equipos' && (
         <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl overflow-hidden shadow-xl">
           <div className="p-4 bg-[#0b1120] border-b border-[#1e293b] flex justify-between items-center">
-            <h3 className="text-sm font-bold text-[#f8fafc] m-0 uppercase tracking-wider">Catálogo General de Equipos (RF9)</h3>
+            <h3 className="text-sm font-bold text-[#f8fafc] m-0 uppercase tracking-wider">Catálogo General de Equipos </h3>
             <span className="text-xs text-[#94a3b8]">Restringido a administración de bodega</span>
           </div>
           <div className="overflow-x-auto">
@@ -492,7 +492,7 @@ export default function InventarioPage() {
                   <th className="py-3.5 px-5 font-semibold">Categoría / Tipo</th>
                   <th className="py-3.5 px-5 font-semibold">Número de Serie</th>
                   <th className="py-3.5 px-5 font-semibold">Estado Operativo</th>
-                  <th className="py-3.5 px-5 font-semibold">Kit Asignado (RF7/RF9)</th>
+                  <th className="py-3.5 px-5 font-semibold">Kit Asignado</th>
                   <th className="py-3.5 px-5 font-semibold">Valor Reposición (CLP)</th>
                   <th className="py-3.5 px-5 font-semibold text-right">Acciones</th>
                 </tr>
@@ -555,8 +555,8 @@ export default function InventarioPage() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <div>
-                <h3 className="text-lg font-bold text-[#f8fafc] m-0">Kits de Equipos de Bodega (RF7)</h3>
-                <p className="text-xs text-[#94a3b8] m-0">Agrupación lógica para terreno. Permite autorizar salidas excepcionales.</p>
+                <h3 className="text-lg font-bold text-[#f8fafc] m-0">Kits de Equipos de Bodega </h3>
+                <p className="text-xs text-[#94a3b8] m-0"></p>
               </div>
               <button
                 onClick={() => setMostrarModalKit(true)}
@@ -626,7 +626,7 @@ export default function InventarioPage() {
                         }`}
                       >
                         <span className="inline-flex items-center justify-center gap-1.5">
-                          {esIncompleto ? <><BoltIcon />Autorizar Salida Excepcional (RF7)</> : <><CheckIcon />Vincular Kit a Evento</>}
+                          {esIncompleto ? <><BoltIcon />Autorizar Salida Excepcional</> : <><CheckIcon />Vincular Kit a Evento</>}
                         </span>
                       </button>
                     </div>
@@ -643,11 +643,8 @@ export default function InventarioPage() {
         <div className="space-y-6">
           <div className="bg-[#0f172a] border border-[#f87171]/40 rounded-xl p-6 flex justify-between items-center bg-gradient-to-r from-[#0f172a] to-[#1e1b4b]">
             <div>
-              <span className="text-xs font-bold text-[#f87171] uppercase tracking-wider">Consolidado Mensual y Auditoría (RF13)</span>
+              <span className="text-xs font-bold text-[#f87171] uppercase tracking-wider">Consolidado Mensual y Auditoría </span>
               <h2 className="text-2xl font-bold text-[#f8fafc] mt-1 m-0">Impacto Financiero de Mermas</h2>
-              <p className="text-xs text-[#94a3b8] mt-1.5 max-w-xl">
-                Al emitir la auditoría de cierre, las mermas activas pasan a estado "Auditado", el contador de pérdida vuelve a $0 CLP y se guarda el histórico consolidado.
-              </p>
             </div>
             <div className="text-right">
               <span className="text-xs text-[#94a3b8] block mb-1">Pérdida Período Actual</span>
@@ -764,7 +761,7 @@ export default function InventarioPage() {
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[#1e293b] pb-4 mb-4">
-              <h3 className="text-lg font-bold text-[#f8fafc] m-0">Registrar Nuevo Equipo (RF9)</h3>
+              <h3 className="text-lg font-bold text-[#f8fafc] m-0">Registrar Nuevo Equipo </h3>
               <button onClick={() => setMostrarModalEquipo(false)} aria-label="Cerrar" className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none cursor-pointer"><CloseIcon /></button>
             </div>
             <form onSubmit={handleGuardarEquipo} className="space-y-4">
@@ -837,7 +834,7 @@ export default function InventarioPage() {
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[#1e293b] pb-4 mb-4">
-              <h3 className="text-lg font-bold text-[#f8fafc] m-0">Crear Kit de Equipos (RF7)</h3>
+              <h3 className="text-lg font-bold text-[#f8fafc] m-0">Crear Kit de Equipos </h3>
               <button onClick={() => setMostrarModalKit(false)} aria-label="Cerrar" className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none cursor-pointer"><CloseIcon /></button>
             </div>
             <form onSubmit={handleGuardarKit} className="space-y-4">
@@ -884,7 +881,7 @@ export default function InventarioPage() {
                 <div className="flex items-center gap-2">
                   {esIncompleto ? <BoltIcon className="h-5 w-5 text-[#fbbf24]" /> : <CheckIcon className="h-5 w-5 text-[#4ade80]" />}
                   <h3 className="text-base font-bold text-[#f8fafc] m-0">
-                    {esIncompleto ? 'Autorización Excepcional de Salida (RF7)' : 'Vinculación Estándar de Kit a Evento'}
+                    {esIncompleto ? 'Autorización Excepcional de Salida' : 'Vinculación Estándar de Kit a Evento'}
                   </h3>
                 </div>
                 <button onClick={() => setMostrarModalAutorizacion(false)} aria-label="Cerrar" className="text-[#64748b] hover:text-[#f8fafc] bg-transparent border-none cursor-pointer"><CloseIcon /></button>
