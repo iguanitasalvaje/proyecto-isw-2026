@@ -17,7 +17,6 @@ function identificador(valor) {
 }
 
 function crearInventarioRepository(pool) {
-  // Crea la tabla de histórico de auditorías de mermas si no existe
   const asegurarTablaAuditorias = async () => {
     try {
       await pool.query(`
@@ -33,11 +32,9 @@ function crearInventarioRepository(pool) {
         );
       `);
     } catch (e) {
-      // Ignorar si la tabla ya existe
     }
   };
 
-  // Crea la tabla de logs de autorización excepcional de salida (RF7)
   const asegurarTablaLogsAutorizacion = async () => {
     try {
       await pool.query(`
@@ -52,7 +49,6 @@ function crearInventarioRepository(pool) {
         );
       `);
     } catch (e) {
-      // Ignorar si la tabla ya existe
     }
   };
 
@@ -60,17 +56,11 @@ function crearInventarioRepository(pool) {
   asegurarTablaLogsAutorizacion();
 
   return {
-    /**
-     * Lista todos los equipos ordenados por ID
-     */
     async listarEquipos() {
       const { rows } = await pool.query('SELECT * FROM equipos ORDER BY id ASC');
       return rows;
     },
 
-    /**
-     * Lista los kits junto con sus equipos asociados
-     */
     async listarKits() {
       const query = `
         SELECT 
@@ -98,9 +88,6 @@ function crearInventarioRepository(pool) {
       return rows;
     },
 
-    /**
-     * Crear un nuevo Kit de equipos
-     */
     async crearKit({ nombre, descripcion }) {
       nombre = texto(nombre, 'Nombre del kit', 100);
       if (descripcion !== undefined && descripcion !== null && typeof descripcion !== 'string') {
@@ -115,9 +102,6 @@ function crearInventarioRepository(pool) {
       return rows[0];
     },
 
-    /**
-     * Eliminar un kit de equipos (libera equipos asociados)
-     */
     async eliminarKit(id) {
       id = identificador(id);
       await pool.query('UPDATE equipos SET "kitId" = NULL WHERE "kitId" = $1', [id]);
@@ -125,10 +109,6 @@ function crearInventarioRepository(pool) {
       return rows[0] || null;
     },
 
-    /**
-     * Asignar o desasignar un equipo a un kit.
-     * Pasa automáticamente a 'En Uso' si se vincula a un kit, o 'Disponible' si se desvincula.
-     */
     async asignarEquipoAKit(equipoId, kitId) {
       equipoId = identificador(equipoId);
       const targetKitId = (kitId !== null && kitId !== undefined && kitId !== '') ? identificador(kitId) : null;
@@ -145,18 +125,12 @@ function crearInventarioRepository(pool) {
       return rows[0] || null;
     },
 
-    /**
-     * Obtiene un equipo por su ID
-     */
     async obtenerEquipoPorId(id) {
       id = identificador(id);
       const { rows } = await pool.query('SELECT * FROM equipos WHERE id = $1', [id]);
       return rows[0] || null;
     },
 
-    /**
-     * Registra un nuevo equipo en el inventario
-     */
     async crearEquipo({ nombre, tipo, serie, estado = 'Disponible', valorReposicion }) {
       nombre = texto(nombre, 'Nombre del equipo', 150);
       tipo = texto(tipo, 'Tipo del equipo', 50);
@@ -184,9 +158,6 @@ function crearInventarioRepository(pool) {
       return rows[0];
     },
 
-    /**
-     * Actualiza el estado de un equipo (Disponible, En Uso, Dañado, Perdido, Auditado, Dado de Baja)
-     */
     async actualizarEstadoEquipo(id, estado) {
       id = identificador(id);
       estado = texto(estado, 'Estado del equipo');
@@ -200,9 +171,6 @@ function crearInventarioRepository(pool) {
       return rows[0] || null;
     },
 
-    /**
-     * RF7: Autorizar Salida Excepcional / Estándar de Kit a Evento
-     */
     async autorizarSalidaKit({ kitId, eventoId, jefeTecnico, responsabilidadConfirmada }) {
       await asegurarTablaLogsAutorizacion();
       kitId = identificador(kitId);
@@ -222,9 +190,6 @@ function crearInventarioRepository(pool) {
       };
     },
 
-    /**
-     * Historial de logs de salida excepcional (RF7)
-     */
     async listarLogsAutorizacion() {
       await asegurarTablaLogsAutorizacion();
       try {
@@ -235,9 +200,6 @@ function crearInventarioRepository(pool) {
       }
     },
 
-    /**
-     * Mermas activas pendientes del período actual (Dañados y Perdidos)
-     */
     async listarMermas() {
       const query = `
         SELECT * FROM equipos
@@ -254,9 +216,6 @@ function crearInventarioRepository(pool) {
       };
     },
 
-    /**
-     * Historial de auditorías de cierre mensual emitidas (RF13)
-     */
     async listarHistorialAuditorias() {
       await asegurarTablaAuditorias();
       try {
@@ -270,9 +229,6 @@ function crearInventarioRepository(pool) {
       }
     },
 
-    /**
-     * Cierre Mensual: Guarda consolidado y pasa equipos a 'Auditado' ($0 CLP pérdida activa - RF13)
-     */
     async generarAuditoriaMermas({ jefeTecnico }) {
       await asegurarTablaAuditorias();
       const mermasData = await this.listarMermas();
@@ -317,7 +273,6 @@ function crearInventarioRepository(pool) {
         };
       }
 
-      // Reiniciar mermas activas cambiando su estado a 'Auditado'
       await pool.query(`
         UPDATE equipos
         SET estado = 'Auditado', "updatedAt" = NOW()
