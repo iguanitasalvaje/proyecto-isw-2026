@@ -88,19 +88,16 @@ export default function InventarioPage() {
   const [cargandoInventario, setCargandoInventario] = useState(true);
   const [errorInventario, setErrorInventario] = useState(null);
 
-  // Estados para Modal Nuevo Equipo (RF9)
   const [mostrarModalEquipo, setMostrarModalEquipo] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [nuevoTipo, setNuevoTipo] = useState('Cámara');
   const [nuevaSerie, setNuevaSerie] = useState('');
   const [nuevoValor, setNuevoValor] = useState('');
 
-  // Estados para Modal Nuevo Kit (RF7)
   const [mostrarModalKit, setMostrarModalKit] = useState(false);
   const [nombreKit, setNombreKit] = useState('');
   const [descripcionKit, setDescripcionKit] = useState('');
 
-  // Estados para Modal Salida de Kit Excepcional / Estándar (RF7)
   const [mostrarModalAutorizacion, setMostrarModalAutorizacion] = useState(false);
   const [kitSeleccionadoAutorizar, setKitSeleccionadoAutorizar] = useState(null);
   const [eventoIdAutorizar, setEventoIdAutorizar] = useState('101');
@@ -108,12 +105,10 @@ export default function InventarioPage() {
   const [procesandoAutorizacion, setProcesandoAutorizacion] = useState(false);
   const [resultadoAutorizacion, setResultadoAutorizacion] = useState(null);
 
-  // Estados para Modal Reporte de Auditoría de Mermas (RF13)
   const [mostrarModalAuditoria, setMostrarModalAuditoria] = useState(false);
   const [datosAuditoria, setDatosAuditoria] = useState(null);
   const [generandoAuditoria, setGenerandoAuditoria] = useState(false);
 
-  // 1. Cargar datos desde la base de datos (PostgreSQL)
   const cargarDatos = async () => {
     try {
       setCargandoInventario(true);
@@ -150,7 +145,6 @@ export default function InventarioPage() {
     return () => controller.abort();
   }, []);
 
-  // 2. Guardar nuevo equipo en el Backend (RF9)
   const handleGuardarEquipo = async (e) => {
     e.preventDefault();
     if (!nuevoNombre.trim() || !nuevaSerie.trim()) {
@@ -186,7 +180,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 3. Guardar Kit de Equipos (RF7)
   const handleGuardarKit = async (e) => {
     e.preventDefault();
     if (!nombreKit.trim()) {
@@ -212,7 +205,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 4. Eliminar Kit de Bodega (RF7)
   const handleEliminarKit = async (id, nombre) => {
     if (!window.confirm(`¿Está seguro de eliminar el kit "${nombre}"? Los equipos vinculados quedarán liberados.`)) return;
     try {
@@ -223,7 +215,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 5. Cambiar estado de un equipo (RF9 / RF13)
   const handleDarDeBaja = async (id) => {
     if (!window.confirm('¿Está seguro de cambiar el estado a Dado de Baja?')) return;
     try {
@@ -249,7 +240,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 6. Asignar o desvincular equipo a un kit (RF7)
   const handleAsignarKit = async (equipoId, kitId) => {
     try {
       await api(`/inventario/equipos/${equipoId}/kit`, {
@@ -262,7 +252,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 7. Autorizar Salida de Kit Excepcional / Estándar (RF7)
   const handleAbrirAutorizacionKit = (kit) => {
     setKitSeleccionadoAutorizar(kit);
     setEventoIdAutorizar('101');
@@ -303,7 +292,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 8. Cierre Mensual: Emitir Auditoría de Mermas (Reinicia a $0 CLP - RF13)
   const handleGenerarInformeAuditoria = async () => {
     try {
       setGenerandoAuditoria(true);
@@ -318,7 +306,6 @@ export default function InventarioPage() {
     }
   };
 
-  // 9. Abrir un consolidado histórico guardado
   const handleVerAuditoriaHistorica = (auditoria) => {
     const detalle = Array.isArray(auditoria.detalleEquipos)
       ? auditoria.detalleEquipos
@@ -355,7 +342,6 @@ export default function InventarioPage() {
   return (
     <div className="min-h-screen bg-[#090d16] text-[#f8fafc] p-8 font-sans box-border">
 
-      {/* Reglas CSS para Impresión limpia a 1 página PDF */}
       <style>{`
         @media print {
           body * {
@@ -393,7 +379,6 @@ export default function InventarioPage() {
         }
       `}</style>
 
-      {/* Encabezado Principal */}
       <div className="flex justify-between items-center border-b border-[#1e293b] pb-6">
         <div>
           <h1 className="text-[30px] font-bold text-[#f8fafc] m-0 tracking-tight">Inventario Técnico</h1>
@@ -417,7 +402,6 @@ export default function InventarioPage() {
         </div>
       </div>
 
-      {/* Tarjetas de Métricas de Bodega */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 my-7">
         <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl p-5">
           <span className="text-[11px] uppercase text-[#64748b] font-bold tracking-wider">Equipos Disponibles</span>
@@ -445,7 +429,6 @@ export default function InventarioPage() {
         </div>
       </div>
 
-      {/* Navegación por Pestañas */}
       <div className="flex gap-2 mb-6 border-b border-[#1e293b] pb-3 overflow-x-auto">
         {[
           { id: 'equipos', label: 'Todos los Equipos' },
@@ -477,7 +460,6 @@ export default function InventarioPage() {
         </p>
       )}
 
-      {/* PESTAÑA 1: TODOS LOS EQUIPOS (RF9) */}
       {!cargandoInventario && !errorInventario && tabActiva === 'equipos' && (
         <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl overflow-hidden shadow-xl">
           <div className="p-4 bg-[#0b1120] border-b border-[#1e293b] flex justify-between items-center">
@@ -549,7 +531,6 @@ export default function InventarioPage() {
         </div>
       )}
 
-      {/* PESTAÑA 2: KITS DE BODEGA Y SALIDA EXCEPCIONAL (RF7) */}
       {!cargandoInventario && !errorInventario && tabActiva === 'kits' && (
         <div className="space-y-8">
           <div>
@@ -638,7 +619,6 @@ export default function InventarioPage() {
         </div>
       )}
 
-      {/* PESTAÑA 3: MERMAS Y AUDITORÍA DE CIERRE MENSUAL (RF13) */}
       {!cargandoInventario && !errorInventario && tabActiva === 'bajas' && (
         <div className="space-y-6">
           <div className="bg-[#0f172a] border border-[#f87171]/40 rounded-xl p-6 flex justify-between items-center bg-gradient-to-r from-[#0f172a] to-[#1e1b4b]">
@@ -662,7 +642,6 @@ export default function InventarioPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* TABLA 1: Mermas Activas del Período Actual */}
             <div className="bg-[#0f172a] border border-[#fbbf24]/30 rounded-xl overflow-hidden shadow-xl">
               <div className="p-4 bg-[#0b1120] border-b border-[#1e293b] flex justify-between items-center">
                 <h3 className="text-sm font-bold text-[#fbbf24] m-0 uppercase tracking-wider">Mermas Activas del Mes ({mermasPendientes.length})</h3>
@@ -705,7 +684,6 @@ export default function InventarioPage() {
               </div>
             </div>
 
-            {/* TABLA 2: Histórico de Consolidados Emitidos (Auditorías Anteriores) */}
             <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl overflow-hidden shadow-xl">
               <div className="p-4 bg-[#0b1120] border-b border-[#1e293b] flex justify-between items-center">
                 <h3 className="text-sm font-bold text-[#38bdf8] m-0 uppercase tracking-wider">Histórico de Consolidados Emitidos ({historialAuditorias.length})</h3>
@@ -756,7 +734,6 @@ export default function InventarioPage() {
         </div>
       )}
 
-      {/* MODAL: REGISTRAR NUEVO EQUIPO (RF9) */}
       {mostrarModalEquipo && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl w-full max-w-md p-6 shadow-2xl">
@@ -829,7 +806,6 @@ export default function InventarioPage() {
         </div>
       )}
 
-      {/* MODAL: CREAR NUEVO KIT (RF7) */}
       {mostrarModalKit && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-[#0f172a] border border-[#1e293b] rounded-xl w-full max-w-md p-6 shadow-2xl">
@@ -868,7 +844,6 @@ export default function InventarioPage() {
         </div>
       )}
 
-      {/* MODAL: AUTORIZACIÓN SALIDA DE KIT EXCEPCIONAL / ESTÁNDAR (RF7) */}
       {mostrarModalAutorizacion && kitSeleccionadoAutorizar && (() => {
         const equiposKit = kitSeleccionadoAutorizar.equipos || [];
         const tieneDanados = equiposKit.some((eq) => ['Dañado', 'Perdido'].includes(eq.estado));
@@ -984,7 +959,6 @@ export default function InventarioPage() {
         );
       })()}
 
-      {/* MODAL: INFORME DE AUDITORÍA DE MERMAS (IMPRESIÓN LIMPIA - RF13) */}
       {mostrarModalAuditoria && datosAuditoria && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-[#0f172a] border border-[#334155] rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8 shadow-2xl relative">

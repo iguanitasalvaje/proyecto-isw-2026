@@ -45,7 +45,6 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   app.use(cors());
   app.use(express.json({ limit: '64kb' }));
 
-  // --- 1. RUTAS DE LA API (/api) ---
   app.get('/api', (req, res) => res.json({
     status: 'ok',
     mensaje: 'Servidor del proyecto funcionando correctamente'
@@ -59,7 +58,6 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
   const authInventarioLectura = [autenticarToken, autorizarRol(ROLES.DUENO, ROLES.JEFE_TECNICO)];
   const authKitsLectura = [autenticarToken, autorizarRol(ROLES.DUENO, ROLES.JEFE_TECNICO, ROLES.CONTADOR)];
 
-  // Endpoints de Inventario, Kits y Mermas
   app.get('/api/inventario/equipos', authInventarioLectura, async (req, res, next) => {
     try { res.json(await inventario.listarEquipos()); } catch (err) { next(err); }
   });
@@ -142,13 +140,11 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
     } catch (err) { next(err); }
   });
 
-  // --- 2. SERVIR INTERFAZ GRÁFICA DE REACT (DESPUÉS DE LAS RUTAS /api) ---
  const clientDist = path.resolve(__dirname, '../client/dist');
 
   app.use(express.static(clientDist));
 
   app.use((req, res, next) => {
-    // Registra en consola cada petición HTTP entrante
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
       const indexPath = path.join(clientDist, 'index.html');
       console.log(`[FRONTEND] Sirviendo index.html desde: ${indexPath}`);
@@ -163,7 +159,6 @@ function crearApp(pool, { requerirAutenticacion } = {}) {
     next();
   });
 
-  // --- 3. MANEJO DE RUTAS NO ENCONTRADAS Y ERRORES ---
   app.use((req, res) => res.status(404).json({ error: 'Ruta inexistente' }));
 
   app.use((error, req, res, next) => {
